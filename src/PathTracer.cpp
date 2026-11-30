@@ -8,8 +8,8 @@
 
 // Day sky
 #if 0
-Colourf skycolor1 = { 1, 1, 1 };
-Colourf skycolor2 = { 0.5f, 0.7f, 1 };
+Colourf skycolor1 = { 0.5f, 0.7f, 1 };
+Colourf skycolor2 = { 1, 1, 1 };
 #else
 // Night sky
 Colourf skycolor1 = { 0, 0, 0 };
@@ -42,18 +42,17 @@ static float cubeRandom() {
     static std::uniform_real_distribution<float> dist(-1.f, 1.f);
     return dist(gen);
 }
-static Vector2 random2(){
-    Vector2 randvec;
-    // TODO:Very inefficient , fix later
-    while (true) {
-        randvec = { cubeRandom(), cubeRandom() };
-        if (length(randvec) <= 1.f) {
-            break;
-        }
-    }
-    return randvec;
-
-}
+// static Vector2 random2(){
+//     Vector2 randvec;
+//     // TODO:Very inefficient , fix later
+//     while (true) {
+//         randvec = { cubeRandom(), cubeRandom() };
+//         if (length(randvec) <= 1.f) {
+//             break;
+//         }
+//     }
+//     return randvec;
+// }
 static Vector random3(){
     Vector randvec;
     // TODO:Very inefficient , fix later
@@ -71,17 +70,17 @@ static Vector unitRandom3() {
     return normalize(random3());
 }
 //unit vector2 in random direction
-[[maybe_unused]] static Vector2 unitRandom2(){
-    return normalize(random2());
-}
-// static Vector hemisphereRandom(const Vector normal) {
-//     Vector randvec = unitRandom3();
-//     if (dot(randvec, normal) > 0.f) {
-//         return randvec;
-//     } else {
-//         return -randvec;
-//     }
+// static Vector2 unitRandom2(){
+//     return normalize(random2());
 // }
+static Vector hemisphereRandom(const Vector normal) {
+    Vector randvec = unitRandom3();
+    if (dot(randvec, normal) > 0.f) {
+        return randvec;
+    } else {
+        return -randvec;
+    }
+}
 // Math helpers
 static Vector reflectRay(const Vector R, const Vector N) {
     return (2 * (N * dot(R, N)) - R);
@@ -182,10 +181,12 @@ Colourf PathTracer::traceRay(const Vector origin, const Vector direction, const 
         newDirection = normalize(intersectData.normal + unitRandom3());
     } else {
         Vector reflected = normalize(reflectRay(normalize(-direction), intersectData.normal));
-        newDirection = normalize(reflected + (unitRandom3() * (1 - intersectData.material.metalness)));
+        Vector hemisphereVector = hemisphereRandom(reflected);
+        Vector towardsPerfectReflect = reflected - hemisphereVector;
+        newDirection = normalize(hemisphereVector + (towardsPerfectReflect * intersectData.material.metalness));
     }
     float illum = intersectData.material.illumination;
-    return (traceRay(intersectData.point, newDirection, bounceCount - 1) + illum) * color;
+    return ((traceRay(intersectData.point, newDirection, bounceCount - 1) * 0.5f) + illum) * color;
 }
 void PathTracer::pathTraceTile(const Vector2 offset, const Vector2 tileSize, std::atomic_bool &finished, const int SAMPLE_COUNT, const int BOUNCE) {
     FS::RenderState &renderState = mWindow->getRenderState();

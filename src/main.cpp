@@ -48,8 +48,8 @@ Scene createScene() {
     //     },
     // });
     // scene.spheres.push_back({
-    //     .center = Vector{ 0, 100.f, 100.f },
-    //     .radius = 50.f,
+    //     .center = Vector{ 0, 0.5f, 1.f },
+    //     .radius = 0.1f,
     //     .material = {
     //         .color = { 1, 1, 1 },
     //         .illumination = 1.f,
@@ -83,12 +83,12 @@ Scene createScene() {
     return scene;
 }
 int main() {
-    constexpr int width = 1080;
-    constexpr int height = 1080;
+    constexpr int width = 720;
+    constexpr int height = 720;
 
     PathTracer pathTracer("Path Tracer", width, height);
     Scene scene = createScene();
-    pathTracer.setConfig({ .sampleCount = 1024,
+    pathTracer.setConfig({ .sampleCount = 1024, 
                            .bounceCount = 20 });
 
     pathTracer.setScene(scene);
