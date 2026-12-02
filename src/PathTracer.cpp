@@ -7,7 +7,7 @@
 #include <thread>
 
 // Day sky
-#if 0
+#if 1
 Colourf skycolor1 = { 0.5f, 0.7f, 1 };
 Colourf skycolor2 = { 1, 1, 1 };
 #else
@@ -53,7 +53,7 @@ static float cubeRandom() {
 //     }
 //     return randvec;
 // }
-static Vector random3(){
+static Vector random3() {
     Vector randvec;
     // TODO:Very inefficient , fix later
     while (true) {
@@ -63,16 +63,15 @@ static Vector random3(){
         }
     }
     return randvec;
-
 }
-//unit vector3 in random direction
+// unit vector3 in random direction
 static Vector unitRandom3() {
     return normalize(random3());
 }
-//unit vector2 in random direction
-// static Vector2 unitRandom2(){
-//     return normalize(random2());
-// }
+// unit vector2 in random direction
+//  static Vector2 unitRandom2(){
+//      return normalize(random2());
+//  }
 static Vector hemisphereRandom(const Vector normal) {
     Vector randvec = unitRandom3();
     if (dot(randvec, normal) > 0.f) {
@@ -100,6 +99,8 @@ PathTracer::~PathTracer() {
 }
 void PathTracer::pathTrace() {
     Timer timer;
+    std::cout << "PathTracing with " << config.sampleCount << " samples...\n";
+    darkenBuffer();
     FS::Window &window = *this->mWindow;
     FS::RenderState &renderState = window.getRenderState();
     uint32_t segments = std::sqrt(std::thread::hardware_concurrency());
@@ -128,7 +129,7 @@ void PathTracer::pathTrace() {
         threads[i].join();
     }
     timer.stop();
-    std::cout << "Path tracing took : " << timer.diff << " ms\n";
+    std::cout << "Path tracing took : " << timer.diff << "\n";
 }
 void PathTracer::update() {
     handleInput();
@@ -148,14 +149,16 @@ void PathTracer::handleInput() {
     FS::Input &input = mWindow->getInput();
     FS::RenderState &renderState = mWindow->getRenderState();
     if (input.isDown(FS::BUTTON_R)) {
-        clearScreen(0x00000000);
         pathTrace();
     }
     if (input.isDown(FS::BUTTON_ESC)) {
         mWindow->close();
     }
     if (input.isDown(FS::BUTTON_P)) {
-        exportToPPM((uint32_t *)renderState.screenBuffer, renderState.width, renderState.height, "output.ppm");
+        bool success = exportToPPM((uint32_t *)renderState.screenBuffer, renderState.width, renderState.height, "output.ppm");
+        if (success) {
+            std::cout << "Successfully exported PPM\n";
+        }
     }
 }
 void PathTracer::setScene(Scene &scene) {
@@ -210,15 +213,15 @@ void PathTracer::pathTraceTile(const Vector2 offset, const Vector2 tileSize, std
     }
     finished = true;
 }
-void PathTracer::exportToPPM(uint32_t *buffer, uint32_t width, uint32_t height, const std::string &file) {
+bool PathTracer::exportToPPM(uint32_t *buffer, uint32_t width, uint32_t height, const std::string &file) {
     if (!buffer) {
         std::cerr << "Invalid buffer :exportToPPM()\n";
-        return;
+        return false;
     }
     std::ofstream ofs(file);
     if (!ofs.is_open()) {
         std::cerr << "Failed to open file " << file << " :exportToPPM()\n";
-        return;
+        return false;
     }
     ofs << "P3\n";
     ofs << width << ' ' << height << "\n";
@@ -231,6 +234,22 @@ void PathTracer::exportToPPM(uint32_t *buffer, uint32_t width, uint32_t height, 
         }
     }
     ofs.close();
+    return true;
+}
+void PathTracer::darkenBuffer() {
+    FS::RenderState &renderState = mWindow->getRenderState();
+    for (uint32_t y = 0; y < renderState.height; ++y) {
+        for (uint32_t x = 0; x < renderState.width; ++x) {
+            uint32_t index = x + (y * renderState.width);
+            uint32_t *pixel = ((uint32_t *)renderState.screenBuffer) + index;
+            Colourf color = FS::hexToRGBf(*pixel);
+            const float reduceAmount = 0.3f;
+            color.R -= reduceAmount;
+            color.G -= reduceAmount;
+            color.B -= reduceAmount;
+            *pixel = FS::rgbtoHex(color);
+        }
+    }
 }
 void PathTracer::clearScreen(uint32_t color) {
     FS::RenderState &renderState = mWindow->getRenderState();

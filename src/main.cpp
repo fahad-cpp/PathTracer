@@ -69,7 +69,7 @@ Scene createScene() {
         bool isLight = (abs(signedHundredDist(gen)) < 20);
         const Material material = {
             .color = { unitDist(gen), unitDist(gen), unitDist(gen) },
-            .illumination = isLight?1.f:0.f,
+            .illumination = isLight ? 0.f : 0.f,
             .metalness = unitDist(gen)
         };
         const float radius = oneToTenDist(gen);
@@ -88,10 +88,16 @@ int main() {
 
     PathTracer pathTracer("Path Tracer", width, height);
     Scene scene = createScene();
-    pathTracer.setConfig({ .sampleCount = 1024, 
+    pathTracer.setConfig({ .sampleCount = 1,
                            .bounceCount = 20 });
 
     pathTracer.setScene(scene);
+    pathTracer.pathTrace();
+    pathTracer.setConfig({ .sampleCount = 10,
+                           .bounceCount = 20 });
+    pathTracer.pathTrace();
+    pathTracer.setConfig({ .sampleCount = 1024,
+                           .bounceCount = 20 });
     pathTracer.pathTrace();
     while (pathTracer.isRunning()) {
         pathTracer.update();
