@@ -129,7 +129,7 @@ void PathTracer::pathTrace() {
         threads[i].join();
     }
     timer.stop();
-    std::cout << "Path tracing took : " << timer.diff << "\n";
+    std::cout << "Path tracing took : " << timer.getTimeString() << "\n";
 }
 void PathTracer::update() {
     handleInput();

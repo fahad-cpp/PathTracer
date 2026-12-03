@@ -22,7 +22,7 @@ void BVH::build(Scene &scene) {
     updateAABB(root);
     subdivide(root);
     timer.stop();
-    std::cout << "Building BVH took " << timer.diff << " ms\n";
+    std::cout << "Building BVH took " << timer.getTimeString() << "\n";
 }
 IntersectionData BVH::lookup(const Vector origin, const Vector direction, float min, float max, BVHNode *node) {
     static const IntersectionData noIntersection = {
