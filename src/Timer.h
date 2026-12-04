@@ -17,7 +17,7 @@ class Timer {
         diff = std::chrono::duration<float, std::chrono::milliseconds::period>(endTime - startTime).count();
     }
     std::string getTimeString() {
-        uint32_t milliseconds = diff;
+        float milliseconds = diff;
         uint32_t seconds = diff / 1000;
         uint32_t minutes = seconds / 60;
         uint32_t hours = minutes / 60;
@@ -46,9 +46,7 @@ class Timer {
             milliseconds -= (1000 * seconds);
             result += std::to_string(seconds) + " seconds ";
         }
-        if (milliseconds >= 1.f) {
-            result += std::to_string(milliseconds) + " ms ";
-        }
+        result += std::to_string(milliseconds) + " ms ";
         return result;
     }
 };

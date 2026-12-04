@@ -1,6 +1,7 @@
 #ifndef SCENE_H
 #define SCENE_H
 #include <FSWindow.h>
+#include "Model.h"
 #include <vector>
 #include "Utils.h"
 struct Material {
@@ -14,10 +15,23 @@ struct Sphere {
     float radius;
     Material material;
 };
+struct Triangle{
+    Vector points[3];
+    Vector normals[3];
+    Material material;
+};
 
+static inline Vector centroid(const Triangle& triangle){
+    Vector result;
+    result.x = (triangle.points[0].x + triangle.points[1].x + triangle.points[2].x) / 3.f;
+    result.y = (triangle.points[0].y + triangle.points[1].y + triangle.points[2].y) / 3.f;
+    result.z = (triangle.points[0].z + triangle.points[1].z + triangle.points[2].z) / 3.f;
+    return result;
+}
 struct Scene {
-    Vector cameraPos;
+    Vector cameraPos = {0,0,0};
     std::vector<Sphere> spheres;
+    std::vector<Model> models;
 };
 
 struct IntersectionData {

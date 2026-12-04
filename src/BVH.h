@@ -1,6 +1,7 @@
 #ifndef BVH_H
 #define BVH_H
 #include "Scene.h"
+constexpr uint32_t MAX_DEPTH=18; 
 struct AABB {
     Vector min, max;
 };
@@ -9,6 +10,7 @@ struct BVHNode {
     BVHNode *right = nullptr;
     AABB aabb;
     std::vector<Sphere> spheres;
+    std::vector<Triangle> triangles;
 };
 class BVH {
   // stats
@@ -18,6 +20,7 @@ class BVH {
   public:
     bool visualize = false;
     std::vector<AABB> visualizationAABB;
+    std::vector<Colourf> aabbColors;
     BVHNode *root = nullptr;
     void build(Scene &scene);
     IntersectionData lookup(const Vector origin, const Vector direction, float min, float max, BVHNode *node);
@@ -25,10 +28,11 @@ class BVH {
 
   private:
     void updateAABB(BVHNode *node);
-    void subdivide(BVHNode *node);
+    void subdivide(BVHNode *node,uint32_t depth);
     void cleanupNode(BVHNode *node);
 };
 
 bool RayIntersectAABB(const Vector origin, const Vector direction, const AABB box);
 IntersectionData RayIntersectSphere(const Vector origin, const Vector direction, const Sphere sphere);
+IntersectionData RayIntersectTriangle(const Vector origin, const Vector direction, const Triangle &triangle);
 #endif

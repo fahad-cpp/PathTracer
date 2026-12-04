@@ -201,6 +201,7 @@ void PathTracer::pathTraceTile(const Vector2 offset, const Vector2 tileSize, std
                 const float samplex = x + (cubeRandom() - 0.5f);
                 const float sampley = y + (cubeRandom() - 0.5f);
                 const Vector direction = canvasToViewport(samplex - (renderState.width / 2.f), sampley - (renderState.height / 2.f), renderState);
+                
                 const Colourf color = traceRay(origin, direction, BOUNCE);
                 colourf.R += (color.R);
                 colourf.G += (color.G);
@@ -243,7 +244,7 @@ void PathTracer::darkenBuffer() {
             uint32_t index = x + (y * renderState.width);
             uint32_t *pixel = ((uint32_t *)renderState.screenBuffer) + index;
             Colourf color = FS::hexToRGBf(*pixel);
-            const float reduceAmount = 0.3f;
+            const float reduceAmount = 0.1f;
             color.R -= reduceAmount;
             color.G -= reduceAmount;
             color.B -= reduceAmount;

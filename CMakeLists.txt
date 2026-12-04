@@ -12,6 +12,8 @@ add_executable(PathTracer
     src/Main.cpp
     src/PathTracer.cpp
     src/BVH.cpp
+    src/AssetManager.cpp
+    src/Model.cpp 
 )
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(PathTracer PRIVATE 
