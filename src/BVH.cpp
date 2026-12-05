@@ -41,7 +41,7 @@ void BVH::build(Scene &scene) {
                 .material = {
                     .color = { 1.f, 1.f, 1.f },
                     .illumination = 0.f,
-                    .metalness = 0.5f,
+                    .metalness = 0.f,
                 },
             };
             root->triangles.push_back(triangle);
@@ -350,9 +350,7 @@ IntersectionData RayIntersectSphere(const Vector origin, const Vector direction,
 IntersectionData RayIntersectTriangle(const Vector origin, const Vector direction, const Triangle &triangle) {
     IntersectionData intersection = {};
     float t = 0;
-    Vector line1 = triangle.points[1] - triangle.points[0];
-    Vector line2 = triangle.points[2] - triangle.points[1];
-    Vector N = cross(line1, line2);
+    Vector N = getNormal(triangle);
     float NdotRay = dot(N, direction);
     if (NdotRay > 0) {
         intersection.intersection = FLT_MAX;

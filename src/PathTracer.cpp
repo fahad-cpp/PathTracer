@@ -200,8 +200,8 @@ void PathTracer::pathTraceTile(const Vector2 offset, const Vector2 tileSize, std
             for (int i = 0; i < SAMPLE_COUNT; i++) {
                 const float samplex = x + (cubeRandom() - 0.5f);
                 const float sampley = y + (cubeRandom() - 0.5f);
-                const Vector direction = canvasToViewport(samplex - (renderState.width / 2.f), sampley - (renderState.height / 2.f), renderState);
-                
+                const Vector D = canvasToViewport(samplex - (renderState.width / 2.f), sampley - (renderState.height / 2.f), renderState);
+                const Vector direction = rotate(D,mScene.cameraRotation,RotateOrder::RO_XYZ);
                 const Colourf color = traceRay(origin, direction, BOUNCE);
                 colourf.R += (color.R);
                 colourf.G += (color.G);

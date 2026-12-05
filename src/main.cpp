@@ -9,7 +9,8 @@
 */
 Scene createScene() {
     Scene scene;
-    scene.cameraPos = {0.f,200.f,-50.f};
+    scene.cameraPos = {0.f,200.f,50.f};
+    scene.cameraRotation = {0.f,180.f,0.f};
     // constexpr uint32_t NUM_SPHERES = 1000;
     // scene.spheres.reserve(NUM_SPHERES);
     // scene.spheres.push_back({
@@ -89,12 +90,15 @@ Scene createScene() {
     return scene;
 }
 int main() {
-    constexpr int width = 720;
-    constexpr int height = 720;
+    constexpr int width = 1024;
+    constexpr int height = 1024;
 
     PathTracer pathTracer("Path Tracer", width, height);
     Scene scene = createScene();
     pathTracer.setScene(scene);
+    pathTracer.setConfig({ .sampleCount = 1,
+                           .bounceCount = 20 });
+    pathTracer.pathTrace();
     pathTracer.setConfig({ .sampleCount = 1024,
                            .bounceCount = 20 });
     pathTracer.pathTrace();

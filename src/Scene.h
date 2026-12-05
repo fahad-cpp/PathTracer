@@ -28,8 +28,15 @@ static inline Vector centroid(const Triangle& triangle){
     result.z = (triangle.points[0].z + triangle.points[1].z + triangle.points[2].z) / 3.f;
     return result;
 }
+// get single normal for the triangle
+static inline Vector getNormal(const Triangle& triangle){
+    const Vector line1 = triangle.points[1] - triangle.points[0];
+    const Vector line2 = triangle.points[2] - triangle.points[1];
+    return cross(line1, line2);
+}
 struct Scene {
-    Vector cameraPos = {0,0,0};
+    Vector cameraPos = {};
+    Vector cameraRotation = {};
     std::vector<Sphere> spheres;
     std::vector<Model> models;
 };
