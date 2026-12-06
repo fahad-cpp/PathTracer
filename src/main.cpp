@@ -4,6 +4,7 @@
 
 /*
     TODO:
+    -Fix the reflective black bug
     -Glass material (refractive)
     -Focus blur
 */
