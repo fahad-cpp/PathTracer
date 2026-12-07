@@ -84,15 +84,15 @@ Scene createScene() {
     //     scene.spheres.push_back(sphere);
     // }
 
-    ModelHandle demonSkull = AssetManager::loadModel("models/DemonSkull.obj");
+    ModelHandle model = AssetManager::loadModel("models/DemonSkull.obj");
     scene.models = {
-        AssetManager::getModel(demonSkull)
+        AssetManager::getModel(model)
     };
     return scene;
 }
 int main() {
-    constexpr int width = 1024;
-    constexpr int height = 1024;
+    constexpr int width = 720;
+    constexpr int height = 720;
 
     PathTracer pathTracer("Path Tracer", width, height);
     Scene scene = createScene();
@@ -100,9 +100,9 @@ int main() {
     pathTracer.setConfig({ .sampleCount = 1,
                            .bounceCount = 20 });
     pathTracer.pathTrace();
-    pathTracer.setConfig({ .sampleCount = 1024,
-                           .bounceCount = 20 });
-    pathTracer.pathTrace();
+    // pathTracer.setConfig({ .sampleCount = 1024,
+    //                        .bounceCount = 20 });
+    // pathTracer.pathTrace();
     while (pathTracer.isRunning()) {
         pathTracer.update();
     }

@@ -198,10 +198,10 @@ void PathTracer::pathTraceTile(const Vector2 offset, const Vector2 tileSize, std
         for (int x = offset.x; x < (offset.x + tileSize.x); x++) {
             FS::Colourf colourf;
             for (int i = 0; i < SAMPLE_COUNT; i++) {
-                const float samplex = x + (cubeRandom() - 0.5f);
-                const float sampley = y + (cubeRandom() - 0.5f);
+                const float samplex = x + ((SAMPLE_COUNT > 1) ? (cubeRandom() - 0.5f) : 0.f);
+                const float sampley = y + ((SAMPLE_COUNT > 1) ? (cubeRandom() - 0.5f) : 0.f);
                 const Vector D = canvasToViewport(samplex - (renderState.width / 2.f), sampley - (renderState.height / 2.f), renderState);
-                const Vector direction = rotate(D,mScene.cameraRotation,RotateOrder::RO_XYZ);
+                const Vector direction = rotate(D, mScene.cameraRotation, RotateOrder::RO_XYZ);
                 const Colourf color = traceRay(origin, direction, BOUNCE);
                 colourf.R += (color.R);
                 colourf.G += (color.G);

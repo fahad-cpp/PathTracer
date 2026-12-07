@@ -4,19 +4,12 @@
 #include "Utils.h"
 #include <assert.h>
 #include <iostream>
-#include <random>
 
 #define LAST_NODE_COUNT 1
+#define MAX_DEPTH 128
 constexpr float epsilon = std::numeric_limits<float>::epsilon();
 void BVH::build(Scene &scene) {
     Timer timer;
-    if (visualize) {
-        uint32_t n = scene.spheres.size();
-        for (const Model &model : scene.models) {
-            n += model.indices.size();
-        }
-        visualizationAABB.reserve(2 * n - 1);
-    }
     // build root node
     root = new BVHNode;
     nodesAllocated++;
@@ -66,42 +59,36 @@ IntersectionData BVH::lookup(const Vector origin, const Vector direction, float 
     // leaf node
     if (node->left == nullptr && node->right == nullptr) {
         IntersectionData intersection = noIntersection;
-        for (const Sphere &sphere : node->spheres) {
-            IntersectionData raySphere = RayIntersectSphere(origin, direction, sphere);
-            if (
-                raySphere.intersection < intersection.intersection &&
-                (raySphere.intersection >= min) &&
-                (raySphere.intersection <= max)) {
-                intersection = raySphere;
-            }
-        }
-        for (const Triangle &triangle : node->triangles) {
-            IntersectionData rayTriangle = RayIntersectTriangle(origin, direction, triangle);
-            if (
-                rayTriangle.intersection < intersection.intersection &&
-                (rayTriangle.intersection >= min) &&
-                (rayTriangle.intersection <= max)) {
-                intersection = rayTriangle;
-            }
-        }
-        if (visualize) {
+        if (!visualize) {
 
-            for (uint32_t i = 0; i < visualizationAABB.size(); ++i) {
-                AABB visAABB = visualizationAABB[i];
-                Colourf color = aabbColors[i];
-
-                if (RayIntersectAABB(origin, direction, visAABB)) {
-                    intersection = {
-                        .point = {},
-                        .normal = { 0, 0, -1 },
-                        .material = {
-                            .color = color,
-                            .illumination = 0.f,
-                            .metalness = 0.f },
-                        .intersection = 0.1f
-                    };
+            for (const Sphere &sphere : node->spheres) {
+                IntersectionData raySphere = RayIntersectSphere(origin, direction, sphere);
+                if (
+                    raySphere.intersection < intersection.intersection &&
+                    (raySphere.intersection >= min) &&
+                    (raySphere.intersection <= max)) {
+                    intersection = raySphere;
                 }
             }
+            for (const Triangle &triangle : node->triangles) {
+                IntersectionData rayTriangle = RayIntersectTriangle(origin, direction, triangle);
+                if (
+                    rayTriangle.intersection < intersection.intersection &&
+                    (rayTriangle.intersection >= min) &&
+                    (rayTriangle.intersection <= max)) {
+                    intersection = rayTriangle;
+                }
+            }
+        } else {
+            intersection = {
+                .point = {},
+                .normal = { 0, 0, -1 },
+                .material = {
+                    .color = node->color,
+                    .illumination = 0.f,
+                    .metalness = 0.f },
+                .intersection = 0.1f
+            };
         }
         return intersection;
     }
@@ -168,16 +155,19 @@ void BVH::updateAABB(BVHNode *node) {
     }
     node->aabb = { min, max };
     if (visualize) {
-        static std::random_device device;
-        static std::mt19937 gen(device());
-        static std::uniform_real_distribution<float> unitDist(0.f, 1.f);
-        visualizationAABB.push_back(node->aabb);
-        aabbColors.push_back({ unitDist(gen), unitDist(gen), unitDist(gen) });
+        Colourf color = {};
+        color.R = (node->triangles.size() + node->spheres.size()) / redThreshold;
+        color.G = 0.f;
+        color.B = 0.f;
+        node->color = color;
     }
 }
 
 void BVH::subdivide(BVHNode *node, uint32_t depth) {
-    if (depth > MAX_DEPTH) {
+    maxReachedDepth = std::max(maxReachedDepth, depth);
+    if (depth >= MAX_DEPTH) {
+        minLeafElements = std::min(minLeafElements, static_cast<uint32_t>(node->spheres.size() + node->triangles.size()));
+        maxLeafElements = std::max(maxLeafElements, static_cast<uint32_t>(node->spheres.size() + node->triangles.size()));
         return;
     }
     assert(LAST_NODE_COUNT > 0);
@@ -244,14 +234,14 @@ void BVH::subdivide(BVHNode *node, uint32_t depth) {
             }
         }
     }
-    //nothing changed , dont subdivide further
-     if (
-         (leftSpheres.size() + leftTris.size() == node->spheres.size() + node->triangles.size() ||
-         (rightSpheres.size() + rightTris.size() == node->spheres.size() + node->triangles.size())) ) {
-         minLeafElements = std::min(minLeafElements, static_cast<uint32_t>(node->spheres.size() + node->triangles.size()));
-         maxLeafElements = std::max(maxLeafElements, static_cast<uint32_t>(node->spheres.size() + node->triangles.size()));
-         return;
-     }
+    // nothing changed , dont subdivide further
+    //  if (
+    //      (leftSpheres.size() + leftTris.size() == node->spheres.size() + node->triangles.size() ||
+    //      (rightSpheres.size() + rightTris.size() == node->spheres.size() + node->triangles.size())) ) {
+    //      minLeafElements = std::min(minLeafElements, static_cast<uint32_t>(node->spheres.size() + node->triangles.size()));
+    //      maxLeafElements = std::max(maxLeafElements, static_cast<uint32_t>(node->spheres.size() + node->triangles.size()));
+    //      return;
+    //  }
 
     if (leftSpheres.size() || leftTris.size()) {
         BVHNode *left = new BVHNode;

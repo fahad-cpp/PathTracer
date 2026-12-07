@@ -6,6 +6,7 @@ Path Tracer that runs on CPU in C++.
 ## Latest Renders:<br>
 - 04/12/26 add triangles and 3d models
 
+![BVH visualization](renders/BVHVis.png)<br>
 ![demonskull](renders/demonskull.png)<br>
 ![1kballs](renders/1kballs.png)<br>
 ![1kballsnight](renders/1kballsnight.png)<br>
