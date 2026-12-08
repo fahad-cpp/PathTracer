@@ -20,7 +20,7 @@ class BVH {
   uint32_t maxReachedDepth = 0;
   float redThreshold = 12;
   public:
-    bool visualize = true;
+    bool visualize = false;
     BVHNode *root = nullptr;
     void build(Scene &scene);
     IntersectionData lookup(const Vector origin, const Vector direction, float min, float max, BVHNode *node);
