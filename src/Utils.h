@@ -3,6 +3,7 @@
 #include <FSWindow.h>
 #include <numbers>
 #include <cmath>
+#include <cfloat> // IWYU pragma: keep
 using Vector = FS::Vector;
 using Vector2 = FS::Vector2;
 using Colour = FS::Colour;

@@ -3,6 +3,7 @@
 #include "BVH.h"
 #include <FSWindow.h>
 #include <string>
+#include <atomic>
 struct PathTracerConfig {
     uint32_t sampleCount;
     uint32_t bounceCount;

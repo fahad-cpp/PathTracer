@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_subdirectory(vendor/FSWindow)
 
 add_executable(PathTracer 
-    src/Main.cpp
+    src/main.cpp
     src/PathTracer.cpp
     src/BVH.cpp
     src/AssetManager.cpp
