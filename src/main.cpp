@@ -4,6 +4,8 @@
 
 /*
     TODO:
+    -Add Some way to have transform to models
+    -glTF support
     -Fix the reflective black bug
     -Glass material (refractive)
     -Focus blur
